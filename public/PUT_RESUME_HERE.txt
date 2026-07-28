@@ -1,0 +1,7 @@
+Put your actual resume PDF here, named exactly:
+
+    resume.pdf
+
+Next.js serves everything in /public at the site root, so
+/resume.pdf in the code will resolve to this file once it's here.
+Delete this note after adding your real resume.

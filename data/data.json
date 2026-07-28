@@ -1,0 +1,89 @@
+{
+  "profile": {
+    "name": "Your Name",
+    "role": "AI Engineer",
+    "tagline": "I build and deploy AI systems end to end — from computer vision pipelines and pose-estimation safety monitors to agentic, LLM-driven applications.",
+    "bio": "I'm an AI engineer working across the full pipeline — model design, training, and real-world deployment. My work spans computer vision (pose estimation, tracking, recognition systems, including projects deployed in live production environments) and agentic, LLM-based systems, building production-grade AI applications end to end.",
+    "email": "you@example.com",
+    "github": "https://github.com/yourusername",
+    "linkedin": "https://linkedin.com/in/yourusername",
+    "resume_url": "/resume.pdf"
+  },
+  "skills": [
+    { "group": "Computer Vision", "tags": ["Pose Estimation", "Object Detection", "OCR / Plate Recognition", "Tracking", "OpenCV"] },
+    { "group": "ML / DL", "tags": ["PyTorch", "TensorFlow", "Model Training", "Deployment", "Optimization"] },
+    { "group": "Agentic / LLM", "tags": ["RAG Pipelines", "Function Calling", "Intent Routing", "Voice Agents"] },
+    { "group": "Backend & Infra", "tags": ["FastAPI", "Docker", "SQL", "REST APIs", "Git"] }
+  ],
+  "projects": [
+    {
+      "slug": "restaurant-voice-agent",
+      "title": "Restaurant Voice Agent",
+      "subtitle": "Real-Time Call Handling & Ordering System",
+      "status": "In Development",
+      "desc": "A hybrid voice AI agent that answers restaurant calls in real time — retrieval-augmented Q&A for menu/hours/policies, a function-calling pipeline for structured order-taking, and an intent router that escalates to a human when unconfident. Built to handle multiple concurrent callers.",
+      "tech": ["FastAPI", "RAG", "Function Calling", "Voice AI"],
+      "github": "",
+      "demo": "",
+      "problem": "Restaurants lose customers when no one is available to answer the phone, or when multiple people call at once. A missed call is a missed order. This project builds an AI agent that can pick up every call, answer menu and policy questions, and take full orders — without a human on the line.",
+      "architecture": [
+        { "title": "Intent Routing Layer", "desc": "Every incoming call is first classified — is the caller asking a question, or placing an order? The router sends the conversation down the correct pipeline, and escalates to a human whenever confidence is low." },
+        { "title": "Retrieval-Augmented Q&A", "desc": "Menu items, hours, allergens, and policies are grounded in retrieval rather than the model's own memory, keeping answers accurate and specific to each restaurant." },
+        { "title": "Function-Calling Order Pipeline", "desc": "Order-taking is treated as a structured, stateful transaction — item selection, modifications, and confirmation are handled through function calls rather than free-form generation, keeping orders reliable." }
+      ],
+      "challenges": [
+        { "title": "Handling concurrent callers", "desc": "The system needed to manage multiple simultaneous calls without state leaking between conversations — solved with isolated per-call session state." },
+        { "title": "Knowing when not to answer", "desc": "A wrong answer on allergen info is worse than no answer. The intent router includes a confidence threshold that escalates uncertain queries to a human instead of guessing." }
+      ],
+      "results": [
+        { "label": "Status", "value": "Active development" },
+        { "label": "Channels", "value": "Voice (MVP)" },
+        { "label": "Architecture", "value": "Multi-tenant ready" }
+      ]
+    },
+    {
+      "slug": "snooker-auto-analysis",
+      "title": "Snooker Auto-Analysis",
+      "subtitle": "Deployed in a real snooker club",
+      "status": "Deployed",
+      "desc": "Computer vision system that analyzes live snooker games automatically — tracking balls, shots, and game state in a production environment used by real players.",
+      "tech": ["Computer Vision", "Tracking", "OpenCV"],
+      "github": "", "demo": "", "problem": "",
+      "architecture": [], "challenges": [], "results": []
+    },
+    {
+      "slug": "fall-detection-system",
+      "title": "Fall Detection System",
+      "subtitle": "Pose-estimation based safety monitoring",
+      "status": "Built & Integrated",
+      "desc": "A safety monitoring system using pose estimation to detect falls in real time, built and integrated with ongoing reliability work.",
+      "tech": ["Pose Estimation", "PyTorch", "Real-Time CV"],
+      "github": "", "demo": "", "problem": "",
+      "architecture": [], "challenges": [], "results": []
+    },
+    {
+      "slug": "semantic-image-search",
+      "title": "Semantic & Image Search",
+      "subtitle": "Embedding-based retrieval systems",
+      "status": "Working",
+      "desc": "Search systems built on learned embeddings — image search and semantic text search over unstructured content.",
+      "tech": ["Embeddings", "Vector Search", "Retrieval"],
+      "github": "", "demo": "", "problem": "",
+      "architecture": [], "challenges": [], "results": []
+    },
+    {
+      "slug": "recommendation-system",
+      "title": "Recommendation System",
+      "subtitle": "Similarity-based recommendation engine",
+      "status": "Working",
+      "desc": "A recommendation engine built on retrieval and similarity principles, surfacing relevant items from learned representations.",
+      "tech": ["Embeddings", "Similarity Search", "Ranking"],
+      "github": "", "demo": "", "problem": "",
+      "architecture": [], "challenges": [], "results": []
+    }
+  ],
+  "case_studies": [
+    { "title": "AI in Parking Lots", "desc": "How computer vision — license plate recognition and automated check-in/check-out — can streamline parking lot operations.", "status": "Coming Soon" },
+    { "title": "AI in Ecommerce", "desc": "An implementation-focused look at how AI (search, recommendations, vision) fits into ecommerce production architecture.", "status": "Coming Soon" }
+  ]
+}
