@@ -5,9 +5,9 @@
     "tagline": "I build and deploy AI systems end to end — from computer vision pipelines and pose-estimation safety monitors to agentic, LLM-driven applications.",
     "bio": "I'm an AI engineer working across the full pipeline — model design, training, and real-world deployment. My work spans computer vision (pose estimation, tracking, recognition systems, including projects deployed in live production environments) and agentic, LLM-based systems, building production-grade AI applications end to end.",
     "email": "shabirshahmir@gmail.com",
-    "resume_url": "/resume.pdf",
     "github": "https://github.com/shahmirshabbir",
-    "linkedin": "https://www.linkedin.com/in/shahmir-shabir-84337a251"
+    "linkedin": "https://www.linkedin.com/in/shahmir-shabir-84337a251",
+    "resume_url": "/resume.pdf"
   },
   "skills": [
     {
@@ -153,7 +153,7 @@
         "Retrieval"
       ],
       "github": "",
-      "demo": "",
+      "demo": "/search?mode=semantic",
       "problem": "",
       "architecture": [],
       "challenges": [],
