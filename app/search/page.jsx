@@ -5,40 +5,16 @@ import { useSearchParams } from "next/navigation";
 import { Search, ImageIcon, Upload, Loader2, X } from "lucide-react";
 
 /* =========================================================================
-   Both tabs call Hugging Face Spaces via the official @gradio/client
-   package — the JS equivalent of the gradio_client Python library, same
-   contract: Client.connect(<space>) then client.predict(<api_name>, {...}).
+   Both tabs call THIS SITE'S OWN API routes (/api/image-search and
+   /api/semantic-search), not Hugging Face directly. Those routes run on
+   the server, call the Gradio Spaces via @gradio/client, and parse the
+   response into a shared protocol (see lib/parseSearchResults.js):
 
-   IMAGE_SEARCH_SPACE is wired up and working (matches your Python test):
-     client = Client("shahmirshabir/img_search")
-     client.predict(query_image=handle_file(...), k=5, api_name="/predict")
+     { results: [ { rank, url, id?, distance?, similarity? }, ... ] }
 
-   SEMANTIC_SEARCH_SPACE is still a placeholder — swap in your actual
-   Space name once you have one, and the api_name/params it expects
-   below (currently guessed as { query: <text>, k: 5 }, api_name "/predict").
+   `url` is a direct image URL now (your Space returns those already,
+   e.g. from your Hugging Face dataset) — this page just renders them.
    ========================================================================= */
-const IMAGE_SEARCH_SPACE = "shahmirshabir/img_search";
-const IMAGE_SEARCH_API_NAME = "/predict";
-const IMAGE_SEARCH_K = 5;
-
-const SEMANTIC_SEARCH_SPACE = "YOUR-USERNAME/YOUR-SEMANTIC-SEARCH-SPACE";
-const SEMANTIC_SEARCH_API_NAME = "/predict";
-const SEMANTIC_SEARCH_K = 5;
-
-// Once a Space's output format is confirmed to be a list of image URLs,
-// this pulls them out for the grid. Until then, results render as raw
-// text (see the RESULTS section below) so nothing is silently dropped.
-function extractImageUrls(resultData) {
-  const payload = Array.isArray(resultData) ? resultData[0] : resultData;
-  if (Array.isArray(payload)) {
-    return payload
-      .map((item) => (typeof item === "string" ? item : item?.url || item?.image || item?.path))
-      .filter(Boolean);
-  }
-  if (Array.isArray(payload?.images)) return payload.images;
-  if (Array.isArray(payload?.urls)) return payload.urls;
-  return [];
-}
 
 function DetectionFrame({ children, label, conf, className = "" }) {
   return (
@@ -68,14 +44,13 @@ export default function SearchPage() {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [results, setResults] = useState([]);
   const [rawResult, setRawResult] = useState(null);
+  const [k, setK] = useState(5);
   const fileInputRef = useRef(null);
 
   function switchMode(next) {
     setMode(next);
     setError("");
-    setResults([]);
     setRawResult(null);
   }
 
@@ -84,7 +59,6 @@ export default function SearchPage() {
     if (!f) return;
     setFile(f);
     setPreview(URL.createObjectURL(f));
-    setResults([]);
     setRawResult(null);
     setError("");
   }
@@ -102,25 +76,17 @@ export default function SearchPage() {
     }
     setLoading(true);
     setError("");
-    setResults([]);
     setRawResult(null);
     try {
-      // Lazy import — @gradio/client touches browser APIs, so it's loaded
-      // only when a search actually runs, not at page load.
-      const { Client } = await import("@gradio/client");
-      const client = await Client.connect(SEMANTIC_SEARCH_SPACE);
-      const result = await client.predict(SEMANTIC_SEARCH_API_NAME, {
-        query: query,
-        k: SEMANTIC_SEARCH_K,
+      const res = await fetch("/api/semantic-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, k }),
       });
-      const urls = extractImageUrls(result.data);
-      if (urls.length > 0) {
-        setResults(urls);
-      } else {
-        // Format not confirmed yet — show exactly what came back so
-        // nothing is hidden while the Space's output shape gets nailed down.
-        setRawResult(result.data);
-      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+      // No parsing — just show exactly what came back.
+      setRawResult(json.results ?? json);
     } catch (err) {
       setError(err.message || "Something went wrong calling the Space.");
     } finally {
@@ -135,24 +101,18 @@ export default function SearchPage() {
     }
     setLoading(true);
     setError("");
-    setResults([]);
     setRawResult(null);
     try {
-      const { Client } = await import("@gradio/client");
-      const client = await Client.connect(IMAGE_SEARCH_SPACE);
-      // The browser File object from the <input type="file"> is passed
-      // directly — @gradio/client handles the upload itself, same as
-      // handle_file() does on the Python side.
-      const result = await client.predict(IMAGE_SEARCH_API_NAME, {
-        query_image: file,
-        k: IMAGE_SEARCH_K,
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("k", String(k));
+      const res = await fetch("/api/image-search", {
+        method: "POST",
+        body: formData,
       });
-      const urls = extractImageUrls(result.data);
-      if (urls.length > 0) {
-        setResults(urls);
-      } else {
-        setRawResult(result.data);
-      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+      setRawResult(json.results ?? json);
     } catch (err) {
       setError(err.message || "Something went wrong calling the Space.");
     } finally {
@@ -165,6 +125,12 @@ export default function SearchPage() {
     if (mode === "semantic") runSemanticSearch();
     else runImageSearch();
   }
+
+  // The Space returns { data: [ { results: [ url1, url2, ... ] } ] } —
+  // pull that image URL list straight out for rendering.
+  const imageUrls = Array.isArray(rawResult?.data?.[0]?.results)
+    ? rawResult.data[0].results
+    : [];
 
   return (
     <div className="min-h-screen bg-stone-900 text-stone-100 font-sans selection:bg-amber-400 selection:text-stone-900">
@@ -229,8 +195,7 @@ export default function SearchPage() {
                   Search
                 </button>
               </div>
-            ) : (
-              <div>
+            ) : (              <div>
                 {!preview ? (
                   <label className="flex flex-col items-center justify-center gap-3 border border-dashed border-stone-700 rounded-md py-12 cursor-pointer hover:border-amber-400/60 transition-colors">
                     <Upload size={22} className="text-stone-500" />
@@ -284,13 +249,31 @@ export default function SearchPage() {
                 {error}
               </p>
             )}
+
+            {/* Results count slider — shared by both modes */}
+            <div className="mt-6 pt-5 border-t border-stone-800 flex items-center gap-4">
+              <label htmlFor="k-slider" className="text-xs font-mono text-stone-500 shrink-0">
+                Results
+              </label>
+              <input
+                id="k-slider"
+                type="range"
+                min={5}
+                max={30}
+                step={1}
+                value={k}
+                onChange={(e) => setK(Number(e.target.value))}
+                className="flex-1 accent-amber-400"
+              />
+              <span className="text-xs font-mono text-amber-400 w-6 text-right shrink-0">{k}</span>
+            </div>
           </form>
         </DetectionFrame>
 
         {/* Results */}
         <div className="mt-16">
           <p className="font-mono text-xs tracking-widest text-sky-400 mb-6">
-            RESULTS {results.length > 0 && `(${results.length})`}
+            RESULTS {imageUrls.length > 0 && `(${imageUrls.length})`}
           </p>
 
           {loading && (
@@ -299,34 +282,42 @@ export default function SearchPage() {
             </div>
           )}
 
-          {!loading && results.length === 0 && !rawResult && !error && (
+          {!loading && !rawResult && !error && (
             <p className="text-stone-600 text-sm">No results yet — run a search above.</p>
           )}
 
-          {!loading && results.length > 0 && (
+          {!loading && imageUrls.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {results.map((url, i) => (
+              {imageUrls.map((url, i) => (
                 <div
-                  key={i}
-                  className="border border-stone-800 hover:border-amber-400/40 rounded-md overflow-hidden aspect-square transition-colors"
+                  key={url}
+                  className="border border-stone-800 bg-stone-800/30 hover:border-amber-400/40 rounded-md overflow-hidden transition-colors"
                 >
-                  <img src={url} alt={`Result ${i + 1}`} className="w-full h-full object-cover" />
+                  <img
+                    src={url}
+                    alt={`Result ${i + 1}`}
+                    className="w-full aspect-square object-cover bg-stone-800/40"
+                    loading="lazy"
+                  />
+                  <div className="px-3 py-2 font-mono text-[10px] text-stone-500 border-t border-stone-800">
+                    #{i + 1}
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
-          {!loading && rawResult && (
+          {!loading && rawResult && imageUrls.length === 0 && (
             <div className="border border-stone-800 bg-stone-800/30 rounded-md p-5">
               <p className="text-xs text-stone-500 mb-3">
-                Raw response from the Space — showing as text until the output format is
-                confirmed as image URLs, at which point this switches to the image grid
-                automatically.
+                Couldn't find an image list at rawResult.data[0].results — showing the
+                raw response instead so nothing is hidden.
               </p>
               <pre className="text-xs font-mono text-sky-300 whitespace-pre-wrap break-words">
                 {JSON.stringify(rawResult, null, 2)}
               </pre>
             </div>
+
           )}
         </div>
       </div>
