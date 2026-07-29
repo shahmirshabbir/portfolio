@@ -3,6 +3,7 @@
 import { useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, ImageIcon, Upload, Loader2, X } from "lucide-react";
+import TopNav from "../../components/TopNav";
 
 /* =========================================================================
    Both tabs call THIS SITE'S OWN API routes (/api/image-search and
@@ -134,6 +135,7 @@ function SearchPageInner() {
 
   return (
     <div className="min-h-screen bg-stone-900 text-stone-100 font-sans selection:bg-amber-400 selection:text-stone-900">
+      <TopNav />
       <div className="max-w-4xl mx-auto px-6 py-16">
         {/* Header */}
         <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">DEMO</p>

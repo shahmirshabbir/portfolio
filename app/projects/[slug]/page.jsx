@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Github, ExternalLink } from "lucide-react";
 import data from "../../../data/data.json";
+import TopNav from "../../../components/TopNav";
 
 // Same signature element as the homepage — corner-bracket "detection
 // frame" echoing an object-detection bounding box.
@@ -34,8 +35,11 @@ export default function ProjectDetailPage({ params }) {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-stone-900 text-stone-100 flex items-center justify-center">
-        <p className="font-mono text-stone-400">Project not found.</p>
+      <div className="min-h-screen bg-stone-900 text-stone-100">
+        <TopNav />
+        <div className="flex items-center justify-center py-32">
+          <p className="font-mono text-stone-400">Project not found.</p>
+        </div>
       </div>
     );
   }
@@ -45,6 +49,7 @@ export default function ProjectDetailPage({ params }) {
 
   return (
     <div className="min-h-screen bg-stone-900 text-stone-100 font-sans selection:bg-amber-400 selection:text-stone-900">
+      <TopNav />
       <div className="max-w-3xl mx-auto px-6 py-16">
         {/* Back link */}
         <a
