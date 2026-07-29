@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, ImageIcon, Upload, Loader2, X } from "lucide-react";
 
@@ -35,7 +35,7 @@ function DetectionFrame({ children, label, conf, className = "" }) {
 }
 
 
-export default function SearchPage() {
+function SearchPageInner() {
   const searchParams = useSearchParams();
   const initialMode = searchParams.get("mode") === "image" ? "image" : "semantic";
   const [mode, setMode] = useState(initialMode); // "semantic" | "image"
@@ -322,5 +322,13 @@ export default function SearchPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <SearchPageInner />
+    </Suspense>
   );
 }
