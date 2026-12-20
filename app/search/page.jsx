@@ -38,7 +38,7 @@ function DetectionFrame({ children, label, conf, className = "" }) {
 
 function SearchPageInner() {
   const searchParams = useSearchParams();
-  const initialMode = searchParams.get("mode") === "image" ? "image" : "semantic";
+  const initialMode = searchParams.get("mode") === "semantic" ? "semantic" : "image";
   const [mode, setMode] = useState(initialMode); // "semantic" | "image"
   const [query, setQuery] = useState("");
   const [file, setFile] = useState(null);
@@ -143,26 +143,23 @@ function SearchPageInner() {
           Search &amp; Retrieval Demo
         </h1>
         <p className="text-stone-400 max-w-xl mb-10">
-          A live demo of the embedding-based search systems from the
-          portfolio — search by text description or by uploading a
-          reference image. Both run against a model hosted on Hugging Face
-          Spaces.
+          Image search sends your photo to Hugging Face. Use a non-sensitive product photo. Text search uses sample products and keyword matching only.
         </p>
 
         {/* Tabs */}
         <div className="flex gap-2 mb-8 border-b border-stone-800">
           <button
-            onClick={() => switchMode("semantic")}
+            disabled={loading} onClick={() => switchMode("semantic")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-mono border-b-2 -mb-px transition-colors ${
               mode === "semantic"
                 ? "border-amber-400 text-amber-400"
                 : "border-transparent text-stone-500 hover:text-stone-300"
             }`}
           >
-            <Search size={15} /> Semantic Search
+            <Search size={15} /> Text · sample
           </button>
           <button
-            onClick={() => switchMode("image")}
+            disabled={loading} onClick={() => switchMode("image")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-mono border-b-2 -mb-px transition-colors ${
               mode === "image"
                 ? "border-amber-400 text-amber-400"
@@ -185,7 +182,7 @@ function SearchPageInner() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Describe what you're looking for — e.g. 'a red car parked on a street'"
+                  placeholder="Describe what you're looking for — e.g. 'navy jacket'"
                   className="flex-1 bg-stone-950 border border-stone-700 rounded-md px-4 py-3 text-sm text-stone-100 focus:outline-none focus:border-amber-400"
                 />
                 <button
@@ -280,7 +277,7 @@ function SearchPageInner() {
 
           {loading && (
             <div className="flex items-center gap-3 text-stone-500 text-sm font-mono">
-              <Loader2 size={16} className="animate-spin" /> Querying the model...
+              <Loader2 size={16} className="animate-spin" /> Searching...
             </div>
           )}
 
@@ -310,14 +307,11 @@ function SearchPageInner() {
           )}
 
           {!loading && rawResult && imageUrls.length === 0 && (
-            <div className="border border-stone-800 bg-stone-800/30 rounded-md p-5">
-              <p className="text-xs text-stone-500 mb-3">
-                Couldn't find an image list at rawResult.data[0].results — showing the
-                raw response instead so nothing is hidden.
-              </p>
-              <pre className="text-xs font-mono text-sky-300 whitespace-pre-wrap break-words">
-                {JSON.stringify(rawResult, null, 2)}
-              </pre>
+            <div role="status" className="text-stone-200">
+              {rawResult.sample ? <>
+                <p className="text-amber-300 mb-3">Sample catalog · keyword matches</p>
+                {rawResult.items.length ? <ul>{rawResult.items.map(name => <li className="py-3 border-b border-stone-700" key={name}>{name}</li>)}</ul> : <p>No matches. Try “linen” or “blue”.</p>}
+              </> : <p>No matching images returned. Try a different product photo.</p>}
             </div>
 
           )}
