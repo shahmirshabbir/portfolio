@@ -28,27 +28,15 @@ function DetectionFrame({ children, label, conf, className = "" }) {
 // Everything below comes straight from /data/data.json — the same file
 // your content tool's dashboard reads and writes. Edit content there,
 // never here.
-const { profile, skills, projects, case_studies: caseStudies } = data;
-
-const statusColor = {
-  Deployed: "text-amber-400 border-amber-400/40",
-  "In Development": "text-sky-400 border-sky-400/40",
-  "Built & Integrated": "text-amber-400 border-amber-400/40",
-  Working: "text-stone-300 border-stone-500/40",
-  Planned: "text-stone-500 border-stone-600/40",
-};
+const { profile, skills, projects } = data;
 
 export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Work", href: "#work" },
-    { label: "Case Studies", href: "#case-studies" },
-    { label: "Experience", href: "#experience" },
-    { label: "Resume", href: "#resume" },
-    { label: "Contact", href: "#contact" },
+    {label:"Work",href:"#work"}, {label:"Demo",href:"/search?mode=image"},
+    {label:"Services",href:"#services"}, {label:"Skills",href:"#skills"},
+    {label:"Resume",href:"#resume"}, {label:"Contact",href:"#contact"}
   ];
 
   return (
@@ -86,79 +74,55 @@ export default function Portfolio() {
       </nav>
 
       {/* Hero */}
-      <header id="top" className="max-w-5xl mx-auto px-6 pt-28 pb-24">
-        <DetectionFrame label="[x:04 y:12]" conf="SYSTEM · ONLINE">
-          <div className="border border-stone-800 bg-stone-800/40 p-8 sm:p-12">
-            <p className="font-mono text-xs tracking-widest text-sky-400 mb-4">
-              {(profile.role || "AI ENGINEER").toUpperCase()}
-            </p>
-            <h1 className="font-mono text-4xl sm:text-6xl font-bold leading-tight text-stone-100">
-              {profile.name || "Your Name"}
-            </h1>
-            <p className="mt-6 max-w-xl text-stone-400 text-base sm:text-lg leading-relaxed">
-              {profile.tagline}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 bg-amber-400 text-stone-900 font-mono text-sm px-5 py-3 hover:bg-amber-300 transition-colors"
-              >
-                View Work <ArrowUpRight size={16} />
-              </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 border border-stone-600 text-stone-200 font-mono text-sm px-5 py-3 hover:border-amber-400 hover:text-amber-400 transition-colors"
-              >
-                Get in Touch
-              </a>
-              <a
-                href={profile.resume_url || "/resume.pdf"}
-                download
-                className="inline-flex items-center gap-2 text-stone-400 font-mono text-sm px-5 py-3 hover:text-amber-400 transition-colors"
-              >
-                Resume <Download size={16} />
-              </a>
-            </div>
-          </div>
-        </DetectionFrame>
-      </header>
 
-      {/* About */}
-      <section id="about" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">01 · ABOUT</p>
-        <div className="grid md:grid-cols-3 gap-10">
-          <div className="md:col-span-2">
-            <h2 className="text-2xl sm:text-3xl font-semibold mb-4 text-stone-100">
-              Building AI systems that see, understand, and act.
-            </h2>
-            <p className="text-stone-400 leading-relaxed">
-              {profile.bio}
-            </p>
+      <main className="max-w-5xl mx-auto px-6">
+        <header id="top" className="py-20 sm:py-28">
+          <DetectionFrame label="[01]" conf="LAHORE · PAKISTAN">
+            <div className="p-5 sm:p-10 border border-stone-800">
+              <p className="font-mono text-sm text-amber-400">{profile.role}</p>
+              <h1 className="mt-4 text-5xl sm:text-7xl font-semibold tracking-tight">{profile.name}</h1>
+              <p className="mt-6 text-xl sm:text-3xl text-stone-300 max-w-2xl">{profile.tagline}</p>
+              <div className="flex gap-5 flex-wrap items-center mt-8">
+                <a href="#work" className="bg-amber-400 text-stone-950 font-semibold py-3 px-5">Explore projects ↓</a>
+                <a href="/search?mode=image" className="text-sky-300 underline">Try image search</a>
+                <a href="#contact" className="underline">Discuss a project</a>
+              </div>
+            </div>
+          </DetectionFrame>
+        </header>
+        <section id="work" className="scroll-mt-20">
+          <h2 className="text-3xl font-semibold mb-8">Selected work</h2>
+          {projects.map((p,i)=>(
+            <article key={p.slug} className="grid sm:grid-cols-[3rem_1fr_auto] items-start gap-4 border-t border-stone-700 py-8">
+              <span className="font-mono text-amber-400">0{i+1}</span>
+              <div>
+                <p className="font-mono text-xs text-sky-300">{p.status}</p>
+                <h3 className="text-2xl font-medium mt-2"><a href={"/projects/"+p.slug} className="hover:text-amber-400">{p.title} ↗</a></h3>
+                <p className="text-stone-300 max-w-xl my-3">{p.desc}</p>
+                <p className="text-stone-400 text-sm">{p.tech.join(" · ")}</p>
+                {p.sample && <details className="mt-4 max-w-xl"><summary className="cursor-pointer text-sm text-amber-300">Example scenario · sample data</summary><p className="mt-2 text-stone-300">{p.sample}</p></details>}
+              </div>
+              <div className="flex sm:flex-col gap-4 text-sm underline">
+                {p.github && <a href={p.github}>GitHub</a>}
+                {p.demo && <a href={p.demo}>Try demo</a>}
+                <a href={"/projects/"+p.slug}>Details</a>
+              </div>
+            </article>
+          ))}
+        </section>
+        <section id="services" className="border-t border-stone-700 py-16">
+          <div id="case-studies" className="scroll-mt-24">
+            <h2 className="text-3xl font-semibold mb-6">What do you need to build?</h2>
+            {[["Connect an AI agent to your ordering system","yavar"],["Analyze activity in video streams","snooker-auto-analysis"],["Add visual search to a catalog","semantic-image-search"]].map(([label,slug])=>(
+              <a key={slug} href={"/projects/"+slug} className="block py-3 text-sky-300 hover:underline">{label} ↗</a>
+            ))}
+            <a className="block py-3 text-sky-300 hover:underline" href={"mailto:"+profile.email+"?subject=Python%20API%20project"}>Build a Django or FastAPI backend ↗</a>
           </div>
-          <div className="border border-stone-800 bg-stone-800/30 p-6 font-mono text-xs space-y-3 h-fit">
-            <div className="flex justify-between text-stone-500">
-              <span>role</span>
-              <span className="text-stone-300">{profile.role}</span>
-            </div>
-            <div className="flex justify-between text-stone-500">
-              <span>focus</span>
-              <span className="text-stone-300">CV · ML/DL · LLMs</span>
-            </div>
-            <div className="flex justify-between text-stone-500">
-              <span>mode</span>
-              <span className="text-stone-300">Remote</span>
-            </div>
-            <div className="flex justify-between text-stone-500">
-              <span>status</span>
-              <span className="text-sky-400">Open to Work</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Skills */}
+          <div id="about" className="mt-12 scroll-mt-24"><h2 id="experience" className="text-xl mb-3 scroll-mt-24">Engineering background</h2><p className="max-w-2xl text-stone-300">{profile.bio}</p></div>
+        </section>
+      </main>
       <section id="skills" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">02 · STACK</p>
+        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">STACK</p>
         <h2 className="text-2xl sm:text-3xl font-semibold mb-10 text-stone-100">
           Tools &amp; Technologies
         </h2>
@@ -180,92 +144,8 @@ export default function Portfolio() {
           ))}
         </div>
       </section>
-
-      {/* Projects */}
-      <section id="work" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">03 · WORK</p>
-        <h2 className="text-2xl sm:text-3xl font-semibold mb-12 text-stone-100">
-          Featured Projects
-        </h2>
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-16">
-          {projects.map((p) => (
-            <DetectionFrame key={p.slug} label={p.title} conf={`status: ${p.status.toLowerCase()}`}>
-              <div className="border border-stone-800 bg-stone-800/30 p-6 h-full flex flex-col">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-stone-100">{p.title}</h3>
-                  <span
-                    className={`shrink-0 text-[10px] font-mono px-2 py-1 border ${statusColor[p.status]}`}
-                  >
-                    {p.status}
-                  </span>
-                </div>
-                <p className="text-xs font-mono text-stone-500 mb-4">{p.subtitle}</p>
-                <p className="text-sm text-stone-400 leading-relaxed flex-1">{p.desc}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {p.tech.map((t) => (
-                    <span key={t} className="text-[10px] font-mono text-sky-400/80">
-                      #{t.replace(/\s+/g, "")}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  href={`/projects/${p.slug}`}
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-mono text-amber-400 hover:text-amber-300 w-fit"
-                >
-                  View Details <ExternalLink size={12} />
-                </a>
-              </div>
-            </DetectionFrame>
-          ))}
-        </div>
-      </section>
-
-      {/* Case Studies */}
-      <section id="case-studies" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">04 · CASE STUDIES</p>
-        <h2 className="text-2xl sm:text-3xl font-semibold mb-3 text-stone-100">
-          Implementation Deep Dives
-        </h2>
-        <p className="text-stone-400 mb-12 max-w-xl">
-          Architecture-focused write-ups on how AI fits into real-world
-          industry systems — not research papers, but implementation
-          breakdowns.
-        </p>
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-12">
-          {caseStudies.map((c) => (
-            <DetectionFrame key={c.title} label={c.title} conf={`status: ${c.status.toLowerCase()}`}>
-              <div className="border border-dashed border-stone-700 bg-stone-800/20 p-6 h-full flex flex-col">
-                <h3 className="text-lg font-semibold text-stone-100 mb-2">{c.title}</h3>
-                <p className="text-sm text-stone-400 leading-relaxed flex-1">{c.desc}</p>
-                <span className="mt-5 w-fit text-[10px] font-mono px-2 py-1 border text-stone-500 border-stone-600/40">
-                  {c.status}
-                </span>
-              </div>
-            </DetectionFrame>
-          ))}
-        </div>
-      </section>
-
-      {/* Experience */}
-      <section id="experience" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">05 · EXPERIENCE</p>
-        <h2 className="text-2xl sm:text-3xl font-semibold mb-10 text-stone-100">Timeline</h2>
-        <div className="border-l border-stone-800 pl-6 space-y-10">
-          <div>
-            <p className="font-mono text-xs text-sky-400 mb-1">PRESENT</p>
-            <h3 className="text-lg font-semibold text-stone-100">AI Engineer</h3>
-            <p className="text-sm text-stone-400 mt-1">
-              Building and training AI/ML models across computer vision and
-              LLM-driven systems, deploying to production — including a live
-              vision system running in a real venue.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Resume */}
       <section id="resume" className="max-w-5xl mx-auto px-6 py-20 border-t border-stone-800">
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">06 · RESUME</p>
+        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">RESUME</p>
         <div className="border border-stone-800 bg-stone-800/30 p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <FileText className="text-sky-400 shrink-0 mt-1" size={28} />
@@ -291,14 +171,13 @@ export default function Portfolio() {
       <section id="contact" className="max-w-5xl mx-auto px-6 py-24 border-t border-stone-800">
         <DetectionFrame label="[end_of_frame]" conf="reach out">
           <div className="border border-stone-800 bg-stone-800/40 p-8 sm:p-12 text-center">
-            <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">07 · CONTACT</p>
+            <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">CONTACT</p>
             <h2 className="text-2xl sm:text-4xl font-semibold text-stone-100 mb-6">
-              Let's build something worth detecting.
+              What are you working on?
             </h2>
             <p className="text-stone-400 max-w-md mx-auto mb-8">
-              Open to opportunities, collaborations, and conversations about
-              computer vision, ML systems, or research.
-            </p>
+              Tell me what you want to improve, what you use today and what a good result looks like.</p>
+            <a className="inline-block mb-6 text-amber-300 underline" href={"mailto:"+profile.email}>{profile.email}</a>
             <div className="flex items-center justify-center gap-6">
               <a href={`mailto:${profile.email}`} aria-label="Email" className="text-stone-400 hover:text-amber-400 transition-colors">
                 <Mail size={22} />
