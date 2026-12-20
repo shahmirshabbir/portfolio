@@ -1,31 +1,21 @@
-export const runtime = "nodejs";
-
-// Placeholder — swap in your actual semantic search Space name and its
-// real api_name/param names once you have one (same pattern as image-search).
-const SEMANTIC_SEARCH_SPACE = "YOUR-USERNAME/YOUR-SEMANTIC-SEARCH-SPACE";
-const SEMANTIC_SEARCH_API_NAME = "/predict";
+// Demonstration fallback only. Replace with the configured semantic model when available.
+const catalog = [
+  "Navy wool jacket", "Black denim jacket", "Blue cotton shirt",
+  "White linen shirt", "Green linen trousers", "Black leather boots",
+  "Red canvas sneakers", "Blue running shoes"
+];
 
 export async function POST(req) {
-  try {
-    const { query, k = 5 } = await req.json();
-
-    if (!query || !query.trim()) {
-      return Response.json({ error: "No query provided" }, { status: 400 });
-    }
-
-    const { Client } = await import("@gradio/client");
-    const client = await Client.connect(SEMANTIC_SEARCH_SPACE);
-    const result = await client.predict(SEMANTIC_SEARCH_API_NAME, {
-      query,
-      k,
-    });
-
-    return Response.json({ data: result.data });
-  } catch (err) {
-    console.error("Semantic search error:", err);
-    return Response.json(
-      { error: err?.message || "Semantic search failed" },
-      { status: 500 }
-    );
+  const body = await req.json().catch(() => null);
+  const query = typeof body?.query === "string" ? body.query.trim() : "";
+  const k = Number(body?.k ?? 5);
+  if (!query || query.length > 200 || !Number.isInteger(k) || k < 1 || k > 30) {
+    return Response.json({error:"Enter a product description of up to 200 characters and choose 1–30 results."}, {status:400});
   }
+  const words = new Set(query.toLowerCase().match(/[a-z]+/g));
+  const items = catalog.map(name => ({
+    name,
+    score: name.toLowerCase().split(" ").filter(word => words.has(word)).length
+  })).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,k);
+  return Response.json({sample:true, items:items.map(item=>item.name)});
 }
