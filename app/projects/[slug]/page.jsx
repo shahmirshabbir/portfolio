@@ -29,6 +29,11 @@ export function generateStaticParams() {
   return data.projects.map((p) => ({ slug: p.slug }));
 }
 
+export function generateMetadata({ params }) {
+  const item = data.projects.find(p => p.slug === params.slug);
+  return item ? {title: item.title + " | " + data.profile.name, description: item.desc} : {};
+}
+
 export default function ProjectDetailPage({ params }) {
   const projectIndex = data.projects.findIndex((p) => p.slug === params.slug);
   const project = data.projects[projectIndex];
@@ -105,6 +110,13 @@ export default function ProjectDetailPage({ params }) {
           </section>
         )}
 
+        {project.sample && (
+          <aside className="my-10 border-l-2 border-amber-400 pl-5">
+            <h2 className="font-mono text-xs text-amber-400 mb-2">EXAMPLE SCENARIO · SAMPLE DATA</h2>
+            <p className="text-stone-200">{project.sample}</p>
+          </aside>
+        )}
+        <a className="inline-block underline text-sky-300 mb-10" href={"mailto:" + data.profile.email + "?subject=" + encodeURIComponent("Project inquiry: " + project.title)}>Discuss a similar project</a>
         {/* Architecture */}
         {project.architecture?.length > 0 && (
           <section className="mt-20">
