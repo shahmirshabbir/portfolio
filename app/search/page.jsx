@@ -5,31 +5,21 @@ import { useSearchParams } from "next/navigation";
 import { Search, ImageIcon, Upload, Loader2, X } from "lucide-react";
 import TopNav from "../../components/TopNav";
 
-/* =========================================================================
-   Both tabs call THIS SITE'S OWN API routes (/api/image-search and
-   /api/semantic-search), not Hugging Face directly. Those routes run on
-   the server, call the Gradio Spaces via @gradio/client, and parse the
-   response into a shared protocol (see lib/parseSearchResults.js):
-
-     { results: [ { rank, url, id?, distance?, similarity? }, ... ] }
-
-   `url` is a direct image URL now (your Space returns those already,
-   e.g. from your Hugging Face dataset) — this page just renders them.
-   ========================================================================= */
+// Image requests use the server proxy. Text requests use the sample catalog.
 
 function DetectionFrame({ children, label, conf, className = "" }) {
   return (
     <div className={`relative ${className}`}>
       {(label || conf) && (
-        <div className="absolute -top-6 left-0 flex items-center gap-2 font-mono text-[11px] tracking-wide text-amber-400/80">
+        <div className="absolute -top-6 left-0 flex items-center gap-2 font-mono text-[11px] tracking-wide text-blue-300/80">
           {label && <span>{label}</span>}
           {conf && <span className="text-sky-400/70">{conf}</span>}
         </div>
       )}
-      <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-amber-400/70" />
-      <div className="absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-amber-400/70" />
-      <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-amber-400/70" />
-      <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-amber-400/70" />
+      <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-blue-300/70" />
+      <div className="absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-blue-300/70" />
+      <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-blue-300/70" />
+      <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-blue-300/70" />
       {children}
     </div>
   );
@@ -134,26 +124,26 @@ function SearchPageInner() {
     : [];
 
   return (
-    <div className="min-h-screen bg-stone-900 text-stone-100 font-sans selection:bg-amber-400 selection:text-stone-900">
+    <div className="min-h-screen bg-slate-950 text-stone-100 selection:bg-blue-300 selection:text-slate-950">
       <TopNav />
       <div className="max-w-4xl mx-auto px-6 py-16">
         {/* Header */}
-        <p className="font-mono text-xs tracking-widest text-amber-400 mb-3">DEMO</p>
+        <p className="font-mono text-xs tracking-widest text-blue-300 mb-3">DEMO</p>
         <h1 className="text-3xl sm:text-4xl font-semibold text-stone-100 mb-3">
-          Search &amp; Retrieval Demo
+          Product search demo
         </h1>
-        <p className="text-stone-400 max-w-xl mb-10">
+        <p className="text-slate-300 max-w-xl mb-10">
           Image search sends your photo to Hugging Face. Use a non-sensitive product photo. Text search uses sample products and keyword matching only.
         </p>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-8 border-b border-stone-800">
+        <div className="flex gap-2 mb-8 border-b border-slate-800">
           <button
             disabled={loading} onClick={() => switchMode("semantic")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-mono border-b-2 -mb-px transition-colors ${
               mode === "semantic"
-                ? "border-amber-400 text-amber-400"
-                : "border-transparent text-stone-500 hover:text-stone-300"
+                ? "border-blue-300 text-blue-300"
+                : "border-transparent text-slate-300 hover:text-stone-300"
             }`}
           >
             <Search size={15} /> Text · sample
@@ -162,8 +152,8 @@ function SearchPageInner() {
             disabled={loading} onClick={() => switchMode("image")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-mono border-b-2 -mb-px transition-colors ${
               mode === "image"
-                ? "border-amber-400 text-amber-400"
-                : "border-transparent text-stone-500 hover:text-stone-300"
+                ? "border-blue-300 text-blue-300"
+                : "border-transparent text-slate-300 hover:text-stone-300"
             }`}
           >
             <ImageIcon size={15} /> Image Search
@@ -174,7 +164,7 @@ function SearchPageInner() {
         <DetectionFrame label={`[${mode}_search]`} conf={loading ? "status: running" : "status: idle"}>
           <form
             onSubmit={handleSubmit}
-            className="border border-stone-800 bg-stone-800/40 p-6 sm:p-8"
+            className="border border-slate-800 bg-slate-800/40 p-6 sm:p-8"
           >
             {mode === "semantic" ? (
               <div className="flex flex-col sm:flex-row gap-3">
@@ -183,12 +173,12 @@ function SearchPageInner() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Describe what you're looking for — e.g. 'navy jacket'"
-                  className="flex-1 bg-stone-950 border border-stone-700 rounded-md px-4 py-3 text-sm text-stone-100 focus:outline-none focus:border-amber-400"
+                  aria-label="Product description" className="min-w-0 flex-1 bg-stone-950 border border-slate-600 rounded-md px-4 py-3 text-sm text-stone-100 focus:outline-none focus:border-blue-300"
                 />
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-stone-900 font-mono text-sm font-semibold px-6 py-3 rounded-md transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-300 hover:bg-blue-200 disabled:opacity-50 text-slate-950 font-mono text-sm font-semibold px-6 py-3 rounded-md transition-colors"
                 >
                   {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
                   Search
@@ -196,10 +186,10 @@ function SearchPageInner() {
               </div>
             ) : (              <div>
                 {!preview ? (
-                  <label className="flex flex-col items-center justify-center gap-3 border border-dashed border-stone-700 rounded-md py-12 cursor-pointer hover:border-amber-400/60 transition-colors">
-                    <Upload size={22} className="text-stone-500" />
-                    <span className="text-sm text-stone-400">Click to upload an image</span>
-                    <span className="text-xs text-stone-600">JPG, PNG — used only for this search</span>
+                  <label className="flex flex-col items-center justify-center gap-3 border border-dashed border-slate-600 rounded-md py-12 cursor-pointer hover:border-blue-300/60 transition-colors">
+                    <Upload size={22} className="text-slate-300" />
+                    <span className="text-sm text-slate-300">Click to upload an image</span>
+                    <span className="text-xs text-slate-300">JPG or PNG · up to 4 MB</span>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -214,25 +204,25 @@ function SearchPageInner() {
                       <img
                         src={preview}
                         alt="Upload preview"
-                        className="w-40 h-40 object-cover border border-stone-700 rounded-md"
+                        className="w-40 h-40 object-cover border border-slate-600 rounded-md"
                       />
                       <button
                         type="button"
                         onClick={clearFile}
-                        className="absolute -top-2 -right-2 bg-stone-900 border border-stone-700 rounded-full p-1 text-stone-400 hover:text-red-400 hover:border-red-400/50"
+                        className="absolute -top-2 -right-2 bg-slate-950 border border-slate-600 rounded-full p-1 text-slate-300 hover:text-red-400 hover:border-red-400/50"
                         aria-label="Remove image"
                       >
                         <X size={14} />
                       </button>
                     </div>
                     <div className="flex-1 flex flex-col justify-between h-40">
-                      <p className="text-sm text-stone-400">
+                      <p className="text-sm text-slate-300">
                         Ready to search using this image as the reference.
                       </p>
                       <button
                         type="submit"
                         disabled={loading}
-                        className="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-stone-900 font-mono text-sm font-semibold px-6 py-3 rounded-md transition-colors w-fit"
+                        className="inline-flex items-center justify-center gap-2 bg-blue-300 hover:bg-blue-200 disabled:opacity-50 text-slate-950 font-mono text-sm font-semibold px-6 py-3 rounded-md transition-colors w-fit"
                       >
                         {loading ? <Loader2 size={16} className="animate-spin" /> : <ImageIcon size={16} />}
                         Search
@@ -250,8 +240,8 @@ function SearchPageInner() {
             )}
 
             {/* Results count slider — shared by both modes */}
-            <div className="mt-6 pt-5 border-t border-stone-800 flex items-center gap-4">
-              <label htmlFor="k-slider" className="text-xs font-mono text-stone-500 shrink-0">
+            <div className="mt-6 pt-5 border-t border-slate-800 flex items-center gap-4">
+              <label htmlFor="k-slider" className="text-xs font-mono text-slate-300 shrink-0">
                 Results
               </label>
               <input
@@ -262,9 +252,9 @@ function SearchPageInner() {
                 step={1}
                 value={k}
                 onChange={(e) => setK(Number(e.target.value))}
-                className="flex-1 accent-amber-400"
+                className="flex-1 accent-blue-300"
               />
-              <span className="text-xs font-mono text-amber-400 w-6 text-right shrink-0">{k}</span>
+              <span className="text-xs font-mono text-blue-300 w-6 text-right shrink-0">{k}</span>
             </div>
           </form>
         </DetectionFrame>
@@ -276,13 +266,13 @@ function SearchPageInner() {
           </p>
 
           {loading && (
-            <div className="flex items-center gap-3 text-stone-500 text-sm font-mono">
+            <div className="flex items-center gap-3 text-slate-300 text-sm font-mono">
               <Loader2 size={16} className="animate-spin" /> Searching...
             </div>
           )}
 
           {!loading && !rawResult && !error && (
-            <p className="text-stone-600 text-sm">No results yet — run a search above.</p>
+            <p className="text-slate-300 text-sm">No results yet — run a search above.</p>
           )}
 
           {!loading && imageUrls.length > 0 && (
@@ -290,15 +280,15 @@ function SearchPageInner() {
               {imageUrls.map((url, i) => (
                 <div
                   key={url}
-                  className="border border-stone-800 bg-stone-800/30 hover:border-amber-400/40 rounded-md overflow-hidden transition-colors"
+                  className="border border-slate-800 bg-slate-800/30 hover:border-blue-300/40 rounded-md overflow-hidden transition-colors"
                 >
                   <img
                     src={url}
                     alt={`Result ${i + 1}`}
-                    className="w-full aspect-square object-cover bg-stone-800/40"
+                    className="w-full aspect-square object-cover bg-slate-800/40"
                     loading="lazy"
                   />
-                  <div className="px-3 py-2 font-mono text-[10px] text-stone-500 border-t border-stone-800">
+                  <div className="px-3 py-2 font-mono text-[10px] text-slate-300 border-t border-slate-800">
                     #{i + 1}
                   </div>
                 </div>
@@ -309,8 +299,8 @@ function SearchPageInner() {
           {!loading && rawResult && imageUrls.length === 0 && (
             <div role="status" className="text-stone-200">
               {rawResult.sample ? <>
-                <p className="text-amber-300 mb-3">Sample catalog · keyword matches</p>
-                {rawResult.items.length ? <ul>{rawResult.items.map(name => <li className="py-3 border-b border-stone-700" key={name}>{name}</li>)}</ul> : <p>No matches. Try “linen” or “blue”.</p>}
+                <p className="text-blue-200 mb-3">Sample catalog · keyword matches</p>
+                {rawResult.items.length ? <ul>{rawResult.items.map(name => <li className="py-3 border-b border-slate-600" key={name}>{name}</li>)}</ul> : <p>No matches. Try “linen” or “blue”.</p>}
               </> : <p>No matching images returned. Try a different product photo.</p>}
             </div>
 
