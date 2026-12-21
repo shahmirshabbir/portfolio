@@ -14,10 +14,13 @@ export async function POST(req) {
     const file = formData.get("image");
     const k = Number(formData.get("k") || 5);
 
-    if (!file) {
+    if (!file || typeof file === "string" || !file.size) {
       return Response.json({ error: "No image provided" }, { status: 400 });
     }
 
+    if (!Number.isInteger(k) || k < 1 || k > 30 || !file.type.startsWith("image/") || file.size > 4000000) {
+      return Response.json({error:"Choose an image up to 4 MB and 1–30 results."}, {status:400});
+    }
     const { Client } = await import("@gradio/client");
     const client = await Client.connect(IMAGE_SEARCH_SPACE);
     const result = await client.predict(IMAGE_SEARCH_API_NAME, {
@@ -29,7 +32,7 @@ export async function POST(req) {
   } catch (err) {
     console.error("Image search error:", err);
     return Response.json(
-      { error: err?.message || "Image search failed" },
+      { error: "Image search is unavailable. Please try again later." },
       { status: 500 }
     );
   }

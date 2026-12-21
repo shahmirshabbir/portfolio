@@ -1,9 +1,9 @@
 {
   "profile": {
-    "name": "SHAHMIR",
-    "role": "AI Engineer",
-    "tagline": "I build and deploy AI systems end to end — from computer vision pipelines and pose-estimation safety monitors to agentic, LLM-driven applications.",
-    "bio": "I'm an AI engineer working across the full pipeline — model design, training, and real-world deployment. My work spans computer vision (pose estimation, tracking, recognition systems, including projects deployed in live production environments) and agentic, LLM-based systems, building production-grade AI applications end to end.",
+    "name": "Shahmir Shabir",
+    "role": "Applied AI & Software Engineer",
+    "tagline": "I build Python backends, AI agents and computer vision systems.",
+    "bio": "I build APIs with Django and FastAPI, integrate AI agents with business software and train vision models for video analysis. I’m based in Lahore, Pakistan.",
     "email": "shabirshahmir@gmail.com",
     "github": "https://github.com/shahmirshabbir",
     "linkedin": "https://www.linkedin.com/in/shahmir-shabir-84337a251",
@@ -42,6 +42,7 @@
     {
       "group": "Backend & Infra",
       "tags": [
+        "Django",
         "FastAPI",
         "Docker",
         "SQL",
@@ -52,9 +53,152 @@
   ],
   "projects": [
     {
+      "slug": "yavar",
+      "title": "Yavar · Restaurant ordering",
+      "status": "Working MVP",
+      "subtitle": "Connect menu questions, order changes and tracking to a restaurant’s point-of-sale system.",
+      "desc": "Connect menu questions, order changes and tracking to a restaurant’s point-of-sale system.",
+      "tech": [
+        "Python",
+        "Tool calling",
+        "POS integration"
+      ],
+      "github": "https://github.com/shahmirshabbir/Virtual-Assistant",
+      "demo": "",
+      "problem": "Customer requests need to reach the restaurant’s order system without losing context when an order changes.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Request → agent tool selection → POS integration"
+        }
+      ],
+      "sample": "A customer adds a second item after placing an order. Check the current order before applying the change.",
+      "challenges": [],
+      "results": []
+    },
+    {
+      "slug": "snooker-auto-analysis",
+      "title": "IntelliCue",
+      "status": "Project showcase",
+      "subtitle": "Use video to follow snooker table activity and review occupancy.",
+      "desc": "Use video to follow snooker table activity and review occupancy.",
+      "tech": [
+        "OpenCV",
+        "Tracking",
+        "FastAPI"
+      ],
+      "github": "https://github.com/shahmirshabbir/IntelliCue-Demo",
+      "demo": "",
+      "problem": "Club operators need a way to review table usage without watching every minute of video.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Video stream → activity detection → dashboard"
+        }
+      ],
+      "sample": "Table 4 · Session started 18:10 · Last activity 18:42. Review a pause before closing the session.",
+      "challenges": [],
+      "results": []
+    },
+    {
+      "slug": "fall-detection-system",
+      "title": "Fall detection",
+      "status": "Research prototype",
+      "subtitle": "Explore how missed detections and new camera angles affect video classification.",
+      "desc": "Explore how missed detections and new camera angles affect video classification.",
+      "tech": [
+        "TensorFlow",
+        "OpenCV",
+        "YOLO"
+      ],
+      "github": "https://github.com/shahmirshabbir/Fall-Detection",
+      "demo": "",
+      "problem": "A person can disappear from a detector’s output precisely when their posture changes. This experiment explores how to interpret motion across frames.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Video frames → person detection → temporal classification"
+        }
+      ],
+      "sample": "The person is occluded for three frames. Flag the clip for review rather than presenting a safety decision.",
+      "challenges": [],
+      "results": []
+    },
+    {
+      "slug": "semantic-image-search",
+      "title": "Semantic & image search",
+      "status": "Interactive demo",
+      "subtitle": "Find visually similar products from a reference photo or explore a sample catalog.",
+      "desc": "Find visually similar products from a reference photo or explore a sample catalog.",
+      "tech": [
+        "Embeddings",
+        "FAISS",
+        "Gradio"
+      ],
+      "github": "https://github.com/shahmirshabbir/Img-Search-Engine",
+      "demo": "/search?mode=image",
+      "problem": "Shoppers may have a reference photo but lack the product name. Text and image retrieval offer different entry points into a catalog.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Reference image → visual embedding → nearest products"
+        }
+      ],
+      "sample": "A shopper uploads a navy jacket photo and compares similar items. The text tab uses a small illustrative catalog.",
+      "challenges": [],
+      "results": []
+    },
+    {
+      "slug": "recommendation-system",
+      "title": "IntelliWear recommendations",
+      "status": "Model exploration",
+      "subtitle": "Compare item similarity and collaborative filtering for ecommerce recommendations.",
+      "desc": "Compare item similarity and collaborative filtering for ecommerce recommendations.",
+      "tech": [
+        "Python",
+        "Collaborative filtering",
+        "Content-based filtering"
+      ],
+      "github": "https://github.com/shahmirshabbir/Recommendation-System",
+      "demo": "",
+      "problem": "A store needs recommendations both for shoppers with purchase history and those browsing for the first time.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Catalog features or interaction history → candidate items → ranking"
+        }
+      ],
+      "sample": "A shopper selects a linen shirt. Compare related fabrics with products chosen by similar shoppers.",
+      "challenges": [],
+      "results": []
+    },
+    {
+      "slug": "onyxchat",
+      "title": "OnyxChat",
+      "status": "Illustrative preview",
+      "subtitle": "Explore how a single inbox could organize conversations across platforms.",
+      "desc": "Explore how a single inbox could organize conversations across platforms.",
+      "tech": [
+        "Messaging",
+        "API integration"
+      ],
+      "github": "",
+      "demo": "",
+      "problem": "Switching between inboxes makes it difficult to see which customer needs a reply.",
+      "architecture": [
+        {
+          "title": "Workflow",
+          "desc": "Proposed flow · channel adapters → shared inbox → reply queue"
+        }
+      ],
+      "sample": "Two inquiries from different channels appear in one queue. A delivery question is marked awaiting reply.",
+      "challenges": [],
+      "results": []
+    },
+    {
       "slug": "restaurant-voice-agent",
       "title": "Restaurant Voice Agent",
-      "subtitle": "Real-Time Call Handling & Ordering System",
+      "subtitle": "Voice ordering prototype",
       "status": "In Development",
       "desc": "A hybrid voice AI agent that answers restaurant calls in real time — retrieval-augmented Q&A for menu/hours/policies, a function-calling pipeline for structured order-taking, and an intent router that escalates to a human when unconfident. Built to handle multiple concurrent callers.",
       "tech": [
@@ -90,92 +234,8 @@
           "desc": "A wrong answer on allergen info is worse than no answer. The intent router includes a confidence threshold that escalates uncertain queries to a human instead of guessing."
         }
       ],
-      "results": [
-        {
-          "label": "Status",
-          "value": "Active development"
-        },
-        {
-          "label": "Channels",
-          "value": "Voice (MVP)"
-        },
-        {
-          "label": "Architecture",
-          "value": "Multi-tenant ready"
-        }
-      ]
-    },
-    {
-      "slug": "snooker-auto-analysis",
-      "title": "IntelliCue",
-      "subtitle": "Deployed in a real snooker club",
-      "status": "In Development",
-      "desc": "Computer vision system that analyzes live snooker games automatically — tracking balls, shots, and game state in a production environment used by real players.",
-      "tech": [
-        "Computer Vision",
-        "Tracking",
-        "OpenCV"
-      ],
-      "github": "https://github.com/shahmirshabbir/IntelliCue-Demo",
-      "demo": "",
-      "problem": "",
-      "architecture": [],
-      "challenges": [],
-      "results": []
-    },
-    {
-      "slug": "fall-detection-system",
-      "title": "Fall Detection System",
-      "subtitle": "Pose-estimation based safety monitoring",
-      "status": "In Development",
-      "desc": "A safety monitoring system using pose estimation to detect falls in real time, built and integrated with ongoing reliability work.",
-      "tech": [
-        "Pose Estimation",
-        "PyTorch",
-        "Real-Time CV"
-      ],
-      "github": "",
-      "demo": "",
-      "problem": "",
-      "architecture": [],
-      "challenges": [],
-      "results": []
-    },
-    {
-      "slug": "semantic-image-search",
-      "title": "Semantic & Image Search",
-      "subtitle": "Embedding-based retrieval systems",
-      "status": "Working",
-      "desc": "Search systems built on learned embeddings — image search and semantic text search over unstructured content.",
-      "tech": [
-        "Embeddings",
-        "Vector Search",
-        "Retrieval"
-      ],
-      "github": "",
-      "demo": "/search?mode=semantic",
-      "problem": "",
-      "architecture": [],
-      "challenges": [],
-      "results": []
-    },
-    {
-      "slug": "recommendation-system",
-      "title": "Recommendation System",
-      "subtitle": "Similarity-based recommendation engine",
-      "status": "Working",
-      "desc": "A recommendation engine built on retrieval and similarity principles, surfacing relevant items from learned representations.",
-      "tech": [
-        "Embeddings",
-        "Similarity Search",
-        "Ranking"
-      ],
-      "github": "",
-      "demo": "",
-      "problem": "",
-      "architecture": [],
-      "challenges": [],
-      "results": []
+      "results": [],
+      "sample": "A caller asks about an allergen. Route the question to staff if the menu data is incomplete."
     }
   ],
   "case_studies": [
