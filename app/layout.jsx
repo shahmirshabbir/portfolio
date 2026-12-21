@@ -1,4 +1,6 @@
 import "./globals.css";
+import { Manrope } from "next/font/google";
+const manrope = Manrope({ subsets: ["latin"], display: "swap" });
 import data from "../data/data.json";
 
 export const metadata = {
@@ -9,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={manrope.className}>{children}</body>
     </html>
   );
 }
